@@ -199,4 +199,4 @@ The hotspot will be activated automatically if no Wi-Fi credentials is configure
 #define WIFI_KEY_HOTSPOT "[REDACTED]"
 ```
 
-See also [Button](Extensions#️-button) extension.
+See also [Button](Extensions#%EF%B8%8F-button) extension.
