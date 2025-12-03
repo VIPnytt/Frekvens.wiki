@@ -1,6 +1,6 @@
 # 💡 IKEA Obegränsad LED wall lamp
 
-> Article number 005.262.48
+Article number: `005.262.48`
 
 ## 📌 Schematics
 
@@ -20,10 +20,10 @@
  0 V DC ─┼ DC-      └┬─┬─┬─┬─┬─┬─┬─┬┘  │
 +5 V DC ─┼ DC+                   └─────┼─ Button
          │     VCC CLA CLK DO  EN  GND │
-         └──────────────────┼──────────┘
-                            └──────────── SPI MISO
+         └─────────────────────────────┘
 ```
 
+> \[!NOTE]
 > There’s four daisy-chained panels, here shown as one combined unit.
 
 ### Button schema
@@ -53,7 +53,6 @@ Black ┼─ 0 V DC
 │            GND ├─ 0 V DC
 │                │
 │           SCLK ├─ SPI SCLK
-│           MISO ├─ SPI MISO
 │           MOSI ├─ SPI MOSI
 │                │
 │ Digital output ├─ SPI CS
@@ -70,10 +69,9 @@ Black ┼─ 0 V DC
 +3.3 V DC ────┐   │   ┌──── +5 V DC
            ┌──┴───┴───┴──┐
            │ VCC GND VCC │
- SPI SCLK ─┤     ──►     ├─ SPI SCLK
- SPI MISO ─┤     ◄──     ├─ SPI MISO
- SPI MOSI ─┤     ──►     ├─ SPI MOSI
    SPI CS ─┤     ──►     ├─ SPI CS
+ SPI SCLK ─┤     ──►     ├─ SPI SCLK
+ SPI MOSI ─┤     ──►     ├─ SPI MOSI
        OE ─┤     ──►     ├─ OE
            └─────────────┘
 ```
@@ -84,10 +82,11 @@ Black ┼─ 0 V DC
 
 Several methods for opening the device have been shared online. Among them, the most *consistently reliable* and *non-destructive* approach appears to involve the careful use of a drill.
 
-By using a sharp 3 mm drill bit and drillilg *slowly*, the aluminium rivets will mostly form a spiral and leave minimal amounts of swarf. Stop drilling once the top edge of the rivets breaks. Once they’re all gone, remove the back panel and use a 2 mm drill bit to remove the last fragments stuck in the holes, preferably with the help of small pliers.
+By using a 3 mm drill bit and drillilg *slowly*, the aluminium rivets will mostly form a spiral and leave minimal amounts of swarf. Stop drilling once the top edge of the rivets breaks. Once they’re all gone, remove the back panel and use a 2 mm drill bit to remove the last fragments stuck in the holes, optionally with the help of small pliers.
 
-For those who desire, it’s possible to use 2 mm rivets to close the device afterwards.
+For those who desire, it’s possible to use 2 mm rivets to re-seal the device afterwards.
 
+> \[!TIP]
 > There isn’t really risk of hitting anything inside when drilling, as it’s basically just a empty box. Most of the electronic components is covered up, but make sure to clean up any metal fragments before powering on.
 
 ### Removing the `U1` chip
@@ -96,17 +95,19 @@ The first thing to do is removing the chip labeled `U1`, as this is the core han
 
 ### Wiring the LED panels
 
-Next up is attaching the ESP32, via the [logic level shifter](#%EF%B8%8F-logic-level-shifter). There’s two empty pads, one in the top, and the other at the bottom, labeled `IN` and `OUT`. Connect all 6 wires as shown at the top of the schema. When it comes to the bottom pad, the `DO` is optional to connect.
+Next up is attaching the ESP32, via the [logic level shifter](#%EF%B8%8F-logic-level-shifter). There’s two noteworthy locations, one in the top labeled `IN`, and the other at the bottom labeled `OUT`. There’s no difference between input and output, except for `DI` and `DO`.
 
+> \[!NOTE]
 > The LED panels are rotated 180° compared to the device’s natural orientation.
 
 ### Connecting the button
 
 The button can be wired in several ways, depending on the desired level of modification. The simplest and most visually clear method is to connect it directly between the ESP32 and `GND`. This keeps the wiring straightforward and self-contained, reducing the chance of confusion from the PCB’s existing circuitry.
 
-If reusing existing connections is preferred, the wire on the `SW` pad can either be re-routed to the ESP32 or simply spliced by adding a second wire to the same pad. For those comfortable with fine-pitch soldering, the newly desoldered `U1` pad 7 — internally connected to `SW` — provides another solder point with the same electrical result.
+If reusing existing connections is preferred, the wire on the `SW` pad can either be re-routed to the ESP32 or simply spliced by adding a second wire to the same pad. For those comfortable with fine-pitch soldering, the newly desoldered `U1` pad 7 — provides another solder point with the same electrical result.
 
-> On the LED panel, `SW1` is already tied to `GND`.
+> \[!NOTE]
+> On the LED panel, `SW1` is internally tied to `GND`.
 
 ## ↔️ Logic level shifter
 
@@ -114,6 +115,7 @@ For safe and reliable communication between the ESP32 and the LED panels, a suit
 
 The ESP32’s 3.3 V signals are too weak for the [SCT2024](http://www.starchips.com.tw/pdf/datasheet/SCT2024V01_03.pdf) to reliably register. At the same time, the [SCT2024](http://www.starchips.com.tw/pdf/datasheet/SCT2024V01_03.pdf) outputs signals at 5 V and uses pull-ups on its inputs — both of which can feed unsafe voltages back into the ESP32. To protect the microcontroller and ensure consistent communication, *all signal lines must go through a level shifter*.
 
+> \[!WARNING]
 > Some users have reported success without level shifting, but this is outside the specifications. Skipping it can lead to misread signals, unstable behavior, or even permanent damage to the ESP32.
 
 ## 🛠️ Hardware considerations
@@ -140,6 +142,7 @@ The [SCT2024 datasheet](http://www.starchips.com.tw/pdf/datasheet/SCT2024V01_03.
 *   3x `C2` SMD pads — one at each panel, the fourth is already populated
 *   4x `C7` SMD pads — one at each panel
 
+> \[!NOTE]
 > Capacitors are optional — consider adding them if you already have some available, or if you notice flicker or instability.
 
 ## 🔧 Configuration
@@ -149,7 +152,6 @@ The [SCT2024 datasheet](http://www.starchips.com.tw/pdf/datasheet/SCT2024V01_03.
 | `CLA` | Digital output | `PIN_CS`   |
 | `CLK` | SPI SCLK       | `PIN_SCLK` |
 | `DI`  | SPI MOSI       | `PIN_MOSI` |
-| `DO`  | SPI MISO       | `PIN_MISO` |
 | `EN`  | Digital output | `PIN_OE`   |
 | `SW`  | Digital input  | `PIN_SW2`  |
 
@@ -163,89 +165,74 @@ Supplies power to both logic and LEDs.
 
 The *IKEA Obegränsad* can draw up to 2.0 A at 5 V (10 W) under full load. Use a USB power supply rated for at least this continuous output.
 
+> \[!CAUTION]
 > Do not use the ESP32’s USB port while the *IKEA Obegränsad’s* USB-cable is connected to a power source!
 
 ### SPI CS
 
 Chip Select for the LED drivers.
 
-[Logic level shifter](#%EF%B8%8F-logic-level-shifter) required.
-
 Any digital output pin can be used.
 
-> Avoid strapping pins as this pin is pulled *LOW* with an effective resistance of about 25 kΩ. On ESP32 (LX6-based) boards, it is recommended to use specialized pins, such as `CS` (often labeled `SS` on older boards).
-
-[secrets.h](https://github.com/VIPnytt/Frekvens/blob/main/firmware/include/config/secrets.h) example:
+Configure in [secrets.h](https://github.com/VIPnytt/Frekvens/blob/main/firmware/include/config/secrets.h):
 
 ```h
 #define PIN_CS 1 // CLA
 ```
 
+> \[!IMPORTANT]
+> [Logic level shifter](#%EF%B8%8F-logic-level-shifter) required.
+
+> \[!WARNING]
+> Avoid strapping pins as this pin is pulled *LOW* with 25 kΩ resistance. On ESP32 classic it is recommended to use specialized pins, such as `CS` (sometimes labeled `SS` on older boards).
+
 ### SPI SCLK
 
 Serial clock for SPI communication.
 
-[Logic level shifter](#%EF%B8%8F-logic-level-shifter) required.
-
 Any SPI `SCLK` pin can be used.
 
-> The use of either the `HSPI` or `VSPI` bus is required for consistency on boards with two SPI interfaces.
-
-[secrets.h](https://github.com/VIPnytt/Frekvens/blob/main/firmware/include/config/secrets.h) example:
+Configure in [secrets.h](https://github.com/VIPnytt/Frekvens/blob/main/firmware/include/config/secrets.h):
 
 ```h
 #define PIN_SCLK 2 // CLK
 ```
 
+> \[!IMPORTANT]
+> [Logic level shifter](#%EF%B8%8F-logic-level-shifter) required.
+
 ### SPI MOSI
 
 Master-out data line for SPI.
 
-[Logic level shifter](#%EF%B8%8F-logic-level-shifter) required.
-
 Any SPI `MOSI` pin can be used.
 
-> The use of either the `HSPI` or `VSPI` bus is required for consistency on boards with two SPI interfaces.
-
-[secrets.h](https://github.com/VIPnytt/Frekvens/blob/main/firmware/include/config/secrets.h) example:
+Configure in [secrets.h](https://github.com/VIPnytt/Frekvens/blob/main/firmware/include/config/secrets.h):
 
 ```h
 #define PIN_MOSI 3 // DI
 ```
 
-### SPI MISO
-
-Master-in data line for SPI (optional).
-
-[Logic level shifter](#%EF%B8%8F-logic-level-shifter) required if connected.
-
-Any SPI `MISO` pin can be used.
-
-> The use of either the `HSPI` or `VSPI` bus is required for consistency on boards with two SPI interfaces.
-
-[secrets.h](https://github.com/VIPnytt/Frekvens/blob/main/firmware/include/config/secrets.h) example:
-
-```h
-#define PIN_MISO 4 // DO
-```
+> \[!IMPORTANT]
+> [Logic level shifter](#%EF%B8%8F-logic-level-shifter) required.
 
 ### Output Enable
 
 Enables or disables LED output.
 
-Optional to connect; if unused, tie `EN` to `GND`.
-
-[Logic level shifter](#%EF%B8%8F-logic-level-shifter) required if connected.
-
 Any digital output pin can be used.
 
-> Avoid strapping pins as this pin is pulled *HIGH* with an effective resistance of about 25 kΩ.
-
-[secrets.h](https://github.com/VIPnytt/Frekvens/blob/main/firmware/include/config/secrets.h) example:
+Configure in [secrets.h](https://github.com/VIPnytt/Frekvens/blob/main/firmware/include/config/secrets.h):
 
 ```h
-#define PIN_OE 5 // EN
+#define PIN_OE 4 // EN
 ```
+
+> \[!IMPORTANT]
+> [Logic level shifter](#%EF%B8%8F-logic-level-shifter) required.
+
+> \[!WARNING]
+> Avoid strapping pins as this pin is pulled *HIGH* with 25 kΩ resistance.
 
 ### Button
 
@@ -253,27 +240,29 @@ Button input for user interaction.
 
 Optional to connect. Use an RTC-capable digital input pin for best compatibility.
 
-> Avoid strapping pins as this pin is pulled *LOW* when pressed.
-
-[secrets.h](https://github.com/VIPnytt/Frekvens/blob/main/firmware/include/config/secrets.h) example:
+Configure in [secrets.h](https://github.com/VIPnytt/Frekvens/blob/main/firmware/include/config/secrets.h):
 
 ```h
-#define PIN_SW2 6 // SW
+#define PIN_SW2 5 // SW
 ```
+
+> \[!IMPORTANT]
+> Avoid strapping pins as this pin is pulled *LOW* when pressed.
 
 ## 📝 Template
 
-[.env](https://github.com/VIPnytt/Frekvens/blob/main/.env) example:
+Configure in [.env](https://github.com/VIPnytt/Frekvens/blob/main/.env):
 
 ```ini
 # Device type
-ENV_OBEGRANSAD=''
+IKEA_OBEGRANSAD='true'
 
-# Custom device name (optional)
+# Names
 NAME='Obegränsad'
+HOSTNAME='obegransad'
 ```
 
-[secrets.h](https://github.com/VIPnytt/Frekvens/blob/main/firmware/include/config/secrets.h) example:
+Configure in [secrets.h](https://github.com/VIPnytt/Frekvens/blob/main/firmware/include/config/secrets.h):
 
 ```h
 #pragma once
@@ -285,7 +274,7 @@ NAME='Obegränsad'
 #define PIN_OE 4   // EN
 #define PIN_SW2 5  // SW
 
-// Wi-Fi credentials (optional)
+// Wi-Fi credentials
 #define WIFI_SSID "name"
 #define WIFI_KEY "secret"
 
@@ -296,7 +285,7 @@ NAME='Obegränsad'
 
 ## 🔗 Resources
 
-A collection of external links for deeper exploration — including teardowns, hacks, datasheets, and community projects — provided for reference only and with no formal connection to this project.
+A collection of external links for deeper exploration — including teardowns, mods, datasheets, and community projects — provided for reference only and with no formal connection to this project.
 
 *   [GitHub: a-johanson/rusty-obegraensad](https://github.com/a-johanson/rusty-obegraensad/blob/master/README.md)
 *   [GitHub: atesgoral/obegraensad-hack](https://github.com/atesgoral/obegraensad-hack/blob/main/README.md)
